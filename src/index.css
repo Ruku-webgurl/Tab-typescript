@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* Responsive tweaks for the Profile component */
+@layer components {
+    .profile {
+        margin-left: 5rem;
+        width: 94%;
+    }
+
+    .profile-avatar {
+        width: 10rem;
+        height: 10rem;
+    }
+
+    .profile-info {
+        margin-left: 1.5rem;
+        margin-top: -7.5rem;
+    }
+
+    @media (max-width: 640px) {
+        .profile {
+            margin-left: 0.5rem;
+            width: 98%;
+        }
+
+        .profile-info {
+            margin-left: 0;
+            margin-top: 1rem;
+        }
+
+        .profile-avatar {
+            width: 5rem;
+            height: 5rem;
+        }
+    }
+}
+
+/* Sidebar responsive rules */
+@layer components {
+    .sidebar {
+        transition: width 200ms ease;
+    }
+
+    /* collapsed state for small screens */
+    @media (max-width: 768px) {
+        .sidebar {
+            width: 56px;
+            /* keep icons visible but reduce width */
+            left: 0;
+            position: fixed;
+            z-index: 50;
+        }
+
+        /* hide text labels if any, center icons */
+        .sidebar ul {
+            align-items: center;
+        }
+    }
+
+    /* hide sidebar entirely on very small screens */
+    @media (max-width: 480px) {
+        .sidebar {
+            transform: translateX(-100%);
+        }
+    }
+}
