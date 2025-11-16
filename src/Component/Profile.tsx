@@ -1,8 +1,9 @@
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { FaCamera } from "react-icons/fa";
 
 import Tabs from "./Tab";
+import NoWidow from "./NoWidow";
 
 const Profile = () => {
     const [bannerUrl, setBannerUrl] = useState("https://placeholdit.com/1200x400/dddddd/999999");
@@ -10,20 +11,45 @@ const Profile = () => {
 
     const [subscribed, setSubscribed] = useState(false);
     const [subCount, setSubCount] = useState(1000000);
+    const bannerObjectRef = useRef<string | null>(null);
+    const profileObjectRef = useRef<string | null>(null);
 
     const handleBannerChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
-            setBannerUrl(URL.createObjectURL(file));
+            // revoke previous generated object URL if any
+            if (bannerObjectRef.current) {
+                URL.revokeObjectURL(bannerObjectRef.current);
+            }
+            const objUrl = URL.createObjectURL(file);
+            bannerObjectRef.current = objUrl;
+            setBannerUrl(objUrl);
         }
     };
 
     const handleProfileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
-            setProfileUrl(URL.createObjectURL(file));
+            if (profileObjectRef.current) {
+                URL.revokeObjectURL(profileObjectRef.current);
+            }
+            const objUrl = URL.createObjectURL(file);
+            profileObjectRef.current = objUrl;
+            setProfileUrl(objUrl);
         }
     };
+
+    // cleanup object URLs on unmount
+    useEffect(() => {
+        return () => {
+            if (bannerObjectRef.current) {
+                URL.revokeObjectURL(bannerObjectRef.current);
+            }
+            if (profileObjectRef.current) {
+                URL.revokeObjectURL(profileObjectRef.current);
+            }
+        };
+    }, []);
 
     const toggleSubscribe = () => {
         if (subscribed) {
@@ -36,21 +62,21 @@ const Profile = () => {
     };
 
     return (
-        <div className="relative w-[94%] ml-20 profile">
-            {/* Banner */}
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* ---------- Banner ---------- */}
             <div className="relative">
                 <img
                     src={bannerUrl}
                     alt="Banner"
-                    className="w-full h-60 object-cover rounded-lg"
+                    className="w-full h-48 sm:h-64 lg:h-80 object-cover rounded-lg"
                 />
 
-                {/* Banner Upload Button */}
+                {/* Banner upload */}
                 <label
                     htmlFor="banner-upload"
-                    className="absolute top-2 right-2 bg-gray-800 text-white p-2 rounded-full hover:bg-gray-600 cursor-pointer flex items-center justify-center"
+                    className="absolute top-2 right-2 bg-gray-800/80 text-white p-2 rounded-full hover:bg-gray-600 cursor-pointer"
                 >
-                    <FaCamera size={24} />
+                    <FaCamera size={20} />
                 </label>
                 <input
                     type="file"
@@ -61,65 +87,64 @@ const Profile = () => {
                 />
             </div>
 
-            {/* Profile Picture */}
-            <div className="relative mt-10 ml-6">
-                <img
-                    src={profileUrl}
-                    alt="Profile"
-                    className="w-40 h-40 object-cover rounded-full border-4 border-white shadow-lg profile-avatar"
-                />
-
-                {/* Profile Upload Button */}
-                <label
-                    htmlFor="profile-upload"
-                    className="absolute bottom-2 left-15 bg-gray-800 text-white p-2 rounded-full hover:bg-gray-600 cursor-pointer flex items-center justify-center"
-                >
-                    <FaCamera size={20} />
-                </label>
-                <input
-                    type="file"
-                    id="profile-upload"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleProfileChange}
-                />
+            {/* ---------- Avatar & Channel Info ---------- */}
+            <div className="flex flex-col sm:flex-row sm:items-end -mt-12 sm:-mt-20 lg:-mt-24 gap-4 sm:gap-6">
+                {/* Avatar */}
+                <div className="relative shrink-0">
+                    <img
+                        src={profileUrl}
+                        alt="Profile"
+                        className="w-28 h-28 sm:w-36 sm:h-36 lg:w-44 lg:h-44 object-cover rounded-full border-4 border-gray-900 shadow-xl"
+                    />
+                    <label
+                        htmlFor="profile-upload"
+                        className="absolute bottom-1 left-1 bg-gray-800/80 text-white p-1.5 rounded-full hover:bg-gray-600 cursor-pointer"
+                    >
+                        <FaCamera size={16} />
+                    </label>
+                    <input
+                        type="file"
+                        id="profile-upload"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleProfileChange}
+                    />
+                </div>
 
                 {/* Channel details */}
+                <div className="flex-1 pb-4 sm:pb-0">
+                    <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold">
+                        Spidey WebGurl
+                    </h1>
+                    <p className="text-sm text-gray-300  ">1M Views</p>
+                    <NoWidow as="p" className="mt-1 text-sm sm:text-base text-gray-300">
+                        This is Spidey-Webgurl channel — subscribe and share to learn more.
+                    </NoWidow>
 
-            </div>
+                    <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                        <button
+                            onClick={toggleSubscribe}
+                            aria-pressed={subscribed}
+                            className={`px-5 py-2 rounded-md font-semibold transition-colors ${subscribed
+                                ? "bg-gray-300 text-black"
+                                : "bg-red-600 text-white hover:bg-red-700"
+                                }`}
+                        >
+                            {subscribed ? "Subscribed" : "Subscribe"}
+                        </button>
 
-            <div className="ml-6 -mt-30 profile-info">
-                <h1 className="text-2xl font-bold ml-42 ">Spidey WebGurl</h1>
-                <p className="ml-42">1M Views</p>
-                <p className="mt-2 ml-42">
-                    This is Spidey-Webgurl channel Subscribe and share this channel to know more & learn more
-                </p>
-
-                <div className="ml-42 mt-4 flex items-center space-x-4">
-                    <button
-                        onClick={toggleSubscribe}
-                        aria-pressed={subscribed}
-                        className={
-                            (subscribed
-                                ? 'bg-gray-300 text-black'
-                                : 'bg-red-600 text-white') +
-                            ' px-4 py-2 rounded-md font-semibold'
-                        }
-                    >
-                        {subscribed ? 'Subscribed' : 'Subscribe'}
-                    </button>
-
-                    <span className="text-sm text-gray-600">
-                        {Intl.NumberFormat().format(subCount)} subscribers
-                    </span>
+                        <span className="text-sm text-gray-400">
+                            {Intl.NumberFormat().format(subCount)} subscribers
+                        </span>
+                    </div>
                 </div>
             </div>
 
-            <Tabs />
-
-
+            {/* ---------- Tabs ---------- */}
+            <div className="mt-6 sm:mt-8">
+                <Tabs />
+            </div>
         </div>
-
     );
 };
 

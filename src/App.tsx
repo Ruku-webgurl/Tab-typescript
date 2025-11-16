@@ -4,11 +4,11 @@ import Sidebar from "./Component/Sidebar"
 
 const App = () => {
   return (
-    <div>
+    <div className="min-h-screen bg-gray-900 text-white flex">
       <Sidebar />
-      <Profile />
-
-
+      <main className="flex-1 sm:ml-20">
+        <Profile />
+      </main>
     </div>
   )
 }

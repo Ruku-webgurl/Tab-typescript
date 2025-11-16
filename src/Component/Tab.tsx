@@ -8,7 +8,7 @@ import Contact from "./Contact";
 const tabs = [
     {
         id: "home",
-        icon: <FaHome />,
+        icon: <FaHome className="w-5 h-5" />,
         label: "Home",
         content: (
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
@@ -26,13 +26,13 @@ const tabs = [
     },
     {
         id: "about",
-        icon: <FaInfoCircle />,
+        icon: <FaInfoCircle className="w-5 h-5" />,
         label: "About",
         content: <About />
     },
     {
         id: "projects",
-        icon: <GoProjectSymlink />,
+        icon: <GoProjectSymlink className="w-5 h-5" />,
         label: "Projects",
         content: (
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
@@ -50,7 +50,7 @@ const tabs = [
     },
     {
         id: "courses",
-        icon: <SiCoursera />,
+        icon: <SiCoursera className="w-5 h-5" />,
         label: "Courses",
         content: (
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
@@ -68,7 +68,7 @@ const tabs = [
     },
     {
         id: "contact",
-        icon: <FaPhone />,
+        icon: <FaPhone className="w-5 h-5" />,
         label: "Contact",
         content: <Contact />,
     },
@@ -76,19 +76,21 @@ const tabs = [
 
 const Tabs = () => {
     const [activeTab, setActiveTab] = useState(tabs[0].id)
-    return <div className="p-4 mt-12">
+    return <div className="p-4 mt-12 sm:p-6">
         <div className="flex border-b border-gray-200">
             {tabs.map((tab) => (
                 <button
                     key={tab.id}
-                    className={`flex-1 text-center py-2 px-4 font-medium text-sm ${activeTab === tab.id ? "border-b-2 " : "text-gray-600"
-                        }`}
                     onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors
+              ${activeTab === tab.id
+                            ? "border-b-2 border-white text-white"
+                            : "text-gray-400 hover:text-gray-200"
+                        }`}
                 >
-                    <div className="flex items-center justify-center space-x-2">
-                        {tab.icon}
-                        <span>{tab.label}</span>
-                    </div>
+                    {tab.icon}
+                    <span className="hidden sm:inline">{tab.label}</span>
+                    <span className="sm:hidden">{tab.label[0]}</span>
                 </button>
             ))}
         </div>
